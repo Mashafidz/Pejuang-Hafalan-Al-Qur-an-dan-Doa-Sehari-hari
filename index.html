@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tahfidz Juz 30 dan Do'a Sehari-hari — TPQ ASY-SYUHADA'</title>
+  <!-- Tailwind CSS CDN agar tampilan langsung rapi saat file diunduh & dibuka -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM Production CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone untuk menjalankan JSX langsung di browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#F7FAF8] text-slate-800 font-sans selection:bg-emerald-200">
+  <div id="root"></div>
+
+  <!-- Firebase Modular SDK (Opsional jika config tersedia) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__FB_SDK__ = {
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    };
+    window.dispatchEvent(new Event("fb-sdk-ready"));
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // Komponen Ikon Universal berbasis Lucide CDN agar tidak gagal muat saat offline/download
+    function Icon({ name, className = "w-4 h-4" }) {
+      const spanRef = useRef(null);
+      useEffect(() => {
+        if (window.lucide && spanRef.current) {
+          spanRef.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+          window.lucide.createIcons({ root: spanRef.current });
+        }
+      }, [name, className]);
+      return <span ref={spanRef} className="inline-flex items-center justify-center shrink-0" />;
+    }
+
+    // ============================================================================
+    // 1. KONSTANTA KURIKULUM TPQ ASY-SYUHADA'
+    // ============================================================================
+    const JUZ_30_SURAS = [
+      { id: 78, name: "An-Naba'", arabic: "النبأ", verses: 40 },
+      { id: 79, name: "An-Nazi'at", arabic: "النازعات", verses: 46 },
+      { id: 80, name: "'Abasa", arabic: "عبس", verses: 42 },
+      { id: 81, name: "At-Takwir", arabic: "التكوير", verses: 29 },
+      { id: 82, name: "Al-Infitar", arabic: "الانفطار", verses: 19 },
+      { id: 83, name: "Al-Mutaffifin", arabic: "المطففين", verses: 36 },
+      { id: 84, name: "Al-Insyiqaq", arabic: "الانشقاق", verses: 25 },
+      { id: 85, name: "Al-Buruj", arabic: "البروج", verses: 22 },
+      { id: 86, name: "At-Tariq", arabic: "الطارق", verses: 17 },
+      { id: 87, name: "Al-A'la", arabic: "الأعلى", verses: 19 },
+      { id: 88, name: "Al-Ghasyiyah", arabic: "الغاشية", verses: 26 },
+      { id: 89, name: "Al-Fajr", arabic: "الفجر", verses: 30 },
+      { id: 90, name: "Al-Balad", arabic: "البلد", verses: 20 },
+      { id: 91, name: "Asy-Syams", arabic: "الشمس", verses: 15 },
+      { id: 92, name: "Al-Lail", arabic: "الليل", verses: 21 },
+      { id: 93, name: "Ad-Duha", arabic: "الضحى", verses: 11 },
+      { id: 94, name: "Al-Insyirah", arabic: "الشرح", verses: 8 },
+      { id: 95, name: "At-Tin", arabic: "التين", verses: 8 },
+      { id: 96, name: "Al-'Alaq", arabic: "العلق", verses: 19 },
+      { id: 97, name: "Al-Qadr", arabic: "القدر", verses: 5 },
+      { id: 98, name: "Al-Bayyinah", arabic: "البينة", verses: 8 },
+      { id: 99, name: "Az-Zalzalah", arabic: "الزلزلة", verses: 8 },
+      { id: 100, name: "Al-'Adiyat", arabic: "العاديات", verses: 11 },
+      { id: 101, name: "Al-Qari'ah", arabic: "القارعة", verses: 11 },
+      { id: 102, name: "At-Takasur", arabic: "التكاثر", verses: 8 },
+      { id: 103, name: "Al-'Asr", arabic: "العصر", verses: 3 },
+      { id: 104, name: "Al-Humazah", arabic: "الهمزة", verses: 9 },
+      { id: 105, name: "Al-Fil", arabic: "الفيل", verses: 5 },
+      { id: 106, name: "Quraisy", arabic: "قريش", verses: 4 },
+      { id: 107, name: "Al-Ma'un", arabic: "الماعون", verses: 7 },
+      { id: 108, name: "Al-Kausar", arabic: "الكوثر", verses: 3 },
+      { id: 109, name: "Al-Kafirun", arabic: "الكافرون", verses: 6 },
+      { id: 110, name: "An-Nasr", arabic: "النصر", verses: 3 },
+      { id: 111, name: "Al-Lahab", arabic: "المسد", verses: 5 },
+      { id: 112, name: "Al-Ikhlas", arabic: "الإخلاص", verses: 4 },
+      { id: 113, name: "Al-Falaq", arabic: "الفلق", verses: 5 },
+      { id: 114, name: "An-Nas", arabic: "الناس", verses: 6 },
+    ];
+
+    const TOTAL_JUZ_30_VERSES = JUZ_30_SURAS.reduce((acc, s) => acc + s.verses, 0);
+
+    const DAILY_DUAS = [
+      { id: "doa-1", title: "Doa belajar", category: "Doa Harian" },
+      { id: "doa-2", title: "Doa sebelum tidur", category: "Doa Harian" },
+      { id: "doa-3", title: "Doa bangun tidur", category: "Doa Harian" },
+      { id: "doa-4", title: "Doa sebelum makan", category: "Doa Harian" },
+      { id: "doa-5", title: "Doa setelah makan", category: "Doa Harian" },
+      { id: "doa-6", title: "Doa makan/minum jika lupa di awal", category: "Doa Harian" },
+      { id: "doa-7", title: "Doa masuk kamar mandi", category: "Doa Harian" },
+      { id: "doa-8", title: "Doa keluar kamar mandi", category: "Doa Harian" },
+      { id: "doa-9", title: "Doa berpakaian", category: "Doa Harian" },
+      { id: "doa-10", title: "Doa bercermin", category: "Doa Harian" },
+      { id: "doa-11", title: "Doa masuk rumah", category: "Doa Harian" },
+      { id: "doa-12", title: "Doa keluar rumah", category: "Doa Harian" },
+      { id: "doa-13", title: "Doa masuk masjid", category: "Doa Ibadah" },
+      { id: "doa-14", title: "Doa keluar masjid", category: "Doa Ibadah" },
+      { id: "doa-15", title: "Doa naik kendaraan", category: "Doa Harian" },
+      { id: "doa-16", title: "Doa setelah adzan", category: "Doa Ibadah" },
+      { id: "doa-17", title: "Doa setelah iqamah", category: "Doa Ibadah" },
+      { id: "doa-18", title: "Doa ketika sakit", category: "Doa Harian" },
+      { id: "doa-19", title: "Doa menjenguk orang sakit", category: "Doa Harian" },
+      { id: "doa-20", title: "Doa kebaikan dunia dan akhirat", category: "Doa Pilihan" },
+      { id: "doa-21", title: "Sholawat Nariyyah", category: "Sholawat" },
+      { id: "doa-22", title: "Sholawat Asyghil", category: "Sholawat" },
+      { id: "doa-23", title: "Sholawat Tibbil Qulub", category: "Sholawat" },
+      { id: "doa-24", title: "Sholawat Kalamun", category: "Sholawat" },
+      { id: "doa-25", title: "Asmaul Husna", category: "Dzikir & Asmaul Husna" },
+    ];
+
+    const ADMIN_PASSWORD = "@Indonesia1";
+    const GRADE_OPTIONS = ["B", "B+", "A", "A+"];
+    const STORAGE_KEY = "tpq_asy_syuhada_students_v1";
+
+    const getSuraEntry = (juz30Map, suraId) => {
+      const raw = (juz30Map || {})[String(suraId)];
+      if (!raw) return { verses: 0, grade: "" };
+      if (typeof raw === "number") return { verses: raw, grade: "" };
+      return {
+        verses: Number(raw.verses || 0),
+        grade: raw.grade || "",
+      };
+    };
+
+    const getDuaEntry = (duasMap, doaId) => {
+      const raw = (duasMap || {})[doaId];
+      if (!raw) return { done: false, date: "", grade: "" };
+      if (typeof raw === "string") return { done: true, date: raw, grade: "" };
+      return {
+        done: Boolean(raw.date || raw.done),
+        date: raw.date || "",
+        grade: raw.grade || "",
+      };
+    };
+
+    const getGradeBadgeClass = (grade) => {
+      switch (grade) {
+        case "A+":
+          return "bg-amber-400 text-amber-950 border-amber-500";
+        case "A":
+          return "bg-emerald-600 text-white border-emerald-700";
+        case "B+":
+          return "bg-sky-600 text-white border-sky-700";
+        case "B":
+          return "bg-teal-100 text-teal-800 border-teal-300";
+        default:
+          return "bg-slate-100 text-slate-700 border-slate-300";
+      }
+    };
+
+    const formatTanggal = (isoString) => {
+      if (!isoString) return "";
+      const date = new Date(isoString);
+      return date.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    };
+
+    const INITIAL_STUDENTS = [
+      {
+        id: "santri-1",
+        name: "Ahmad Fauzi",
+        kelas: "Jilid 4 / Tahfidz",
+        password: "123",
+        juz30: {
+          "114": { verses: 6, grade: "A+" },
+          "113": { verses: 5, grade: "A" },
+          "112": { verses: 4, grade: "A+" },
+          "111": { verses: 5, grade: "B+" },
+          "110": { verses: 3, grade: "A" },
+          "78": { verses: 20, grade: "A" },
+        },
+        duas: {
+          "doa-1": { date: "2026-11-25T08:00:00.000Z", grade: "A+" },
+          "doa-2": { date: "2026-11-26T08:00:00.000Z", grade: "A" },
+          "doa-3": { date: "2026-11-26T08:00:00.000Z", grade: "A" },
+          "doa-4": { date: "2026-11-28T08:00:00.000Z", grade: "B+" },
+          "doa-5": { date: "2026-11-28T08:00:00.000Z", grade: "A" },
+        },
+        history: [
+          {
+            id: "h-1",
+            date: "2026-11-25T09:15:00.000Z",
+            type: "doa",
+            description: "Setor Hafalan: Doa belajar • Nilai: A+",
+          },
+          {
+            id: "h-2",
+            date: "2026-11-28T09:30:00.000Z",
+            type: "quran",
+            description: "Setor Surat An-Nas sampai ayat 6/6 (Hafal 100%) • Nilai: A+",
+          },
+          {
+            id: "h-3",
+            date: "2026-11-30T10:00:00.000Z",
+            type: "quran",
+            description: "Setor Surat An-Naba' sampai ayat 20/40 • Nilai: A",
+          },
+        ],
+      },
+      {
+        id: "santri-2",
+        name: "Siti Aisyah",
+        kelas: "Jilid 5 / Tahfidz",
+        password: "123",
+        juz30: {
+          "114": { verses: 6, grade: "A+" },
+          "113": { verses: 5, grade: "A+" },
+          "112": { verses: 4, grade: "A+" },
+          "111": { verses: 5, grade: "A" },
+          "110": { verses: 3, grade: "A+" },
+          "109": { verses: 6, grade: "A" },
+          "108": { verses: 3, grade: "A+" },
+          "107": { verses: 7, grade: "A" },
+          "106": { verses: 4, grade: "B+" },
+          "105": { verses: 5, grade: "A" },
+          "104": { verses: 9, grade: "A" },
+          "103": { verses: 3, grade: "A+" },
+          "97": { verses: 5, grade: "A" },
+          "93": { verses: 11, grade: "A+" },
+        },
+        duas: {
+          "doa-1": { date: "2026-11-20T08:00:00.000Z", grade: "A+" },
+          "doa-2": { date: "2026-11-20T08:00:00.000Z", grade: "A" },
+          "doa-3": { date: "2026-11-21T08:00:00.000Z", grade: "A" },
+          "doa-4": { date: "2026-11-22T08:00:00.000Z", grade: "A+" },
+          "doa-5": { date: "2026-11-22T08:00:00.000Z", grade: "A" },
+          "doa-11": { date: "2026-11-25T08:00:00.000Z", grade: "B+" },
+          "doa-12": { date: "2026-11-25T08:00:00.000Z", grade: "A" },
+          "doa-21": { date: "2026-11-29T08:00:00.000Z", grade: "A+" },
+        },
+        history: [
+          {
+            id: "h-201",
+            date: "2026-11-25T09:00:00.000Z",
+            type: "quran",
+            description: "Setor Surat Ad-Duha sampai ayat 11/11 (Hafal 100%) • Nilai: A+",
+          },
+          {
+            id: "h-202",
+            date: "2026-11-29T09:20:00.000Z",
+            type: "doa",
+            description: "Setor Hafalan: Sholawat Nariyyah • Nilai: A+",
+          },
+        ],
+      },
+      {
+        id: "santri-3",
+        name: "Muhammad Rizky",
+        kelas: "Jilid 3",
+        password: "123",
+        juz30: {
+          "114": { verses: 6, grade: "A" },
+          "113": { verses: 5, grade: "B+" },
+          "112": { verses: 4, grade: "A" },
+          "108": { verses: 3, grade: "A" },
+          "103": { verses: 3, grade: "B+" },
+        },
+        duas: {
+          "doa-1": { date: "2026-11-27T08:00:00.000Z", grade: "A" },
+          "doa-4": { date: "2026-11-27T08:00:00.000Z", grade: "B+" },
+          "doa-5": { date: "2026-11-27T08:00:00.000Z", grade: "B" },
+        },
+        history: [
+          {
+            id: "h-301",
+            date: "2026-11-27T09:45:00.000Z",
+            type: "quran",
+            description: "Setor Surat Al-Ikhlas sampai ayat 4/4 (Hafal 100%) • Nilai: A",
+          },
+        ],
+      },
+    ];
+
+    // ============================================================================
+    // KOMPONEN UTAMA APLIKASI (MENDUKUNG CLOUD FIREBASE & MODE OFFLINE MANDIRI)
+    // ============================================================================
+    function App() {
+      const [students, setStudents] = useState([]);
+      const [loadingData, setLoadingData] = useState(true);
+      const [storageMode, setStorageMode] = useState("local"); // 'cloud' | 'local'
+      const [fbHandles, setFbHandles] = useState(null);
+
+      // State Login Role ('guest' | 'student' | 'admin')
+      const [role, setRole] = useState("guest");
+      const [activeStudentId, setActiveStudentId] = useState(null);
+
+      // State Form Login
+      const [loginTab, setLoginTab] = useState("student");
+      const [selectedLoginStudentId, setSelectedLoginStudentId] = useState("");
+      const [studentPasswordInput, setStudentPasswordInput] = useState("");
+      const [adminPasswordInput, setAdminPasswordInput] = useState("");
+      const [loginError, setLoginError] = useState("");
+
+      // Toast Notification
+      const [toast, setToast] = useState(null);
+      const showToast = (message, type = "success") => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      // Inisialisasi penyimpanan (Cloud jika tersedia config valid, atau LocalStorage jika file diunduh)
+      useEffect(() => {
+        const hasCloudConfig =
+          typeof __firebase_config !== "undefined" &&
+          __firebase_config &&
+          !__firebase_config.includes('"demo"');
+
+        const loadLocalFallback = () => {
+          setStorageMode("local");
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                parsed.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+                setStudents(parsed);
+                setLoadingData(false);
+                return;
+              }
+            }
+          } catch (e) {
+            console.warn("Gagal membaca localStorage:", e);
+          }
+          const sortedInit = [...INITIAL_STUDENTS].sort((a, b) =>
+            (a.name || "").localeCompare(b.name || "")
+          );
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sortedInit));
+          } catch (e) {}
+          setStudents(sortedInit);
+          setLoadingData(false);
+        };
+
+        if (!hasCloudConfig) {
+          loadLocalFallback();
+          return;
+        }
+
+        const setupCloud = async () => {
+          const sdk = window.__FB_SDK__;
+          if (!sdk) return;
+          try {
+            const config = JSON.parse(__firebase_config);
+            const appId = typeof __app_id !== "undefined" ? __app_id : "tpq-asy-syuhada-tahfidz";
+            const app = sdk.initializeApp(config);
+            const auth = sdk.getAuth(app);
+            const db = sdk.getFirestore(app);
+
+            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+              await sdk.signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await sdk.signInAnonymously(auth);
+            }
+
+            setStorageMode("cloud");
+            setFbHandles({ sdk, db, appId });
+
+            const studentsColRef = sdk.collection(db, "artifacts", appId, "public", "data", "students");
+            let seeded = false;
+            sdk.onSnapshot(
+              studentsColRef,
+              async (snapshot) => {
+                const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (list.length === 0 && !seeded) {
+                  seeded = true;
+                  for (const s of INITIAL_STUDENTS) {
+                    const { id, ...clean } = s;
+                    await sdk.addDoc(studentsColRef, clean);
+                  }
+                } else {
+                  list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+                  setStudents(list);
+                  setLoadingData(false);
+                }
+              },
+              () => loadLocalFallback()
+            );
+          } catch (err) {
+            loadLocalFallback();
+          }
+        };
+
+        if (window.__FB_SDK__) {
+          setupCloud();
+        } else {
+          window.addEventListener("fb-sdk-ready", setupCloud, { once: true });
+          const timer = setTimeout(() => {
+            if (!window.__FB_SDK__) loadLocalFallback();
+          }, 2500);
+          return () => clearTimeout(timer);
+        }
+      }, []);
+
+      // Helper Operasi Data Santri (Bekerja untuk Cloud maupun Local File Download)
+      const saveLocalList = (nextList) => {
+        const sorted = [...nextList].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        setStudents(sorted);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
+        } catch (e) {}
+      };
+
+      const dataActions = {
+        addStudent: async (studentObj) => {
+          if (storageMode === "cloud" && fbHandles) {
+            const { sdk, db, appId } = fbHandles;
+            const colRef = sdk.collection(db, "artifacts", appId, "public", "data", "students");
+            const docRef = await sdk.addDoc(colRef, studentObj);
+            return docRef.id;
+          } else {
+            const newId = `santri-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            saveLocalList([...students, { id: newId, ...studentObj }]);
+            return newId;
+          }
+        },
+        addManyStudents: async (studentObjArray) => {
+          if (storageMode === "cloud" && fbHandles) {
+            const { sdk, db, appId } = fbHandles;
+            const colRef = sdk.collection(db, "artifacts", appId, "public", "data", "students");
+            for (const item of studentObjArray) {
+              await sdk.addDoc(colRef, item);
+            }
+          } else {
+            const withIds = studentObjArray.map((item, idx) => ({
+              id: `santri-${Date.now()}-${idx}`,
+              ...item,
+            }));
+            saveLocalList([...students, ...withIds]);
+          }
+        },
+        updateStudent: async (studentId, patchData) => {
+          if (storageMode === "cloud" && fbHandles) {
+            const { sdk, db, appId } = fbHandles;
+            const docRef = sdk.doc(db, "artifacts", appId, "public", "data", "students", studentId);
+            await sdk.updateDoc(docRef, patchData);
+          } else {
+            const next = students.map((s) => (s.id === studentId ? { ...s, ...patchData } : s));
+            saveLocalList(next);
+          }
+        },
+        deleteStudent: async (studentId) => {
+          if (storageMode === "cloud" && fbHandles) {
+            const { sdk, db, appId } = fbHandles;
+            const docRef = sdk.doc(db, "artifacts", appId, "public", "data", "students", studentId);
+            await sdk.deleteDoc(docRef);
+          } else {
+            saveLocalList(students.filter((s) => s.id !== studentId));
+          }
+        },
+        replaceAllStudents: async (importedArray) => {
+          if (storageMode === "cloud" && fbHandles) {
+            const { sdk, db, appId } = fbHandles;
+            const colRef = sdk.collection(db, "artifacts", appId, "public", "data", "students");
+            for (const old of students) {
+              await sdk.deleteDoc(sdk.doc(db, "artifacts", appId, "public", "data", "students", old.id));
+            }
+            for (const item of importedArray) {
+              const { id, ...clean } = item;
+              await sdk.addDoc(colRef, clean);
+            }
+          } else {
+            const normalized = importedArray.map((item, idx) => ({
+              id: item.id || `santri-${Date.now()}-${idx}`,
+              ...item,
+            }));
+            saveLocalList(normalized);
+          }
+        },
+      };
+
+      // Set default dropdown santri
+      useEffect(() => {
+        if (students.length > 0 && !students.find((s) => s.id === selectedLoginStudentId)) {
+          setSelectedLoginStudentId(students[0].id);
+        }
+      }, [students, selectedLoginStudentId]);
+
+      const loggedInStudent = useMemo(
+        () => students.find((s) => s.id === activeStudentId) || null,
+        [students, activeStudentId]
+      );
+
+      const handleStudentLogin = (e) => {
+        e.preventDefault();
+        setLoginError("");
+        const target = students.find((s) => s.id === selectedLoginStudentId);
+        if (!target) {
+          setLoginError("Silakan pilih nama santri terlebih dahulu.");
+          return;
+        }
+        if ((target.password || "").trim() !== studentPasswordInput.trim()) {
+          setLoginError("Password salah! Silakan cek kembali atau tanya Ustadz/Ustadzah.");
+          return;
+        }
+        setActiveStudentId(target.id);
+        setRole("student");
+        setStudentPasswordInput("");
+        showToast(`Assalamu'alaikum, ${target.name}!`);
+      };
+
+      const handleAdminLogin = (e) => {
+        e.preventDefault();
+        setLoginError("");
+        if (adminPasswordInput !== ADMIN_PASSWORD) {
+          setLoginError("Password Ustadz/Admin tidak sesuai.");
+          return;
+        }
+        setRole("admin");
+        setAdminPasswordInput("");
+        showToast("Selamat datang, Ustadz/Ustadzah TPQ Asy-Syuhada'!");
+      };
+
+      const handleLogout = () => {
+        setRole("guest");
+        setActiveStudentId(null);
+        setLoginError("");
+      };
+
+      if (loadingData) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50 flex flex-col items-center justify-center p-6 text-center">
+            <div className="w-16 h-16 bg-emerald-600 text-white rounded-2xl flex items-center justify-center shadow-lg animate-bounce mb-4">
+              <Icon name="book-open" className="w-8 h-8" />
+            </div>
+            <h2 className="text-xl font-bold text-emerald-900">TPQ ASY-SYUHADA'</h2>
+            <p className="text-emerald-700 text-sm mt-1">Memuat data hafalan santri...</p>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-[#F7FAF8] text-slate-800">
+          {/* Toast Notification */}
+          {toast && (
+            <div className="fixed top-4 right-4 z-50 animate-fade-in">
+              <div
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+                  toast.type === "error"
+                    ? "bg-red-50 border-red-200 text-red-800"
+                    : "bg-emerald-800 border-emerald-700 text-white"
+                }`}
+              >
+                <Icon
+                  name={toast.type === "error" ? "alert-circle" : "check-circle-2"}
+                  className={`w-5 h-5 ${toast.type === "error" ? "text-red-500" : "text-amber-300"}`}
+                />
+                <span>{toast.message}</span>
+              </div>
+            </div>
+          )}
+
+          {/* HEADER UTAMA */}
+          {role !== "guest" && (
+            <header className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-md sticky top-0 z-30">
+              <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                    <Icon name="book-open" className="w-6 h-6 text-amber-300" />
+                  </div>
+                  <div>
+                    <h1 className="text-base sm:text-lg font-extrabold leading-tight tracking-tight">
+                      Tahfidz Juz 30 & Do'a Sehari-hari
+                    </h1>
+                    <p className="text-xs sm:text-sm text-emerald-100 font-medium flex items-center gap-1.5">
+                      <Icon name="sparkles" className="w-3.5 h-3.5 text-amber-300" />
+                      <span>TPQ ASY-SYUHADA'</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="hidden sm:flex flex-col items-end text-right">
+                    <span className="text-xs text-emerald-200">
+                      {role === "admin" ? "Mode Pengajar" : "Akun Santri"}
+                    </span>
+                    <span className="text-sm font-bold text-white">
+                      {role === "admin" ? "Ustadz / Admin" : loggedInStudent?.name}
+                    </span>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20"
+                  >
+                    <Icon name="log-out" className="w-4 h-4" />
+                    <span>Keluar</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+          )}
+
+          {/* HALAMAN LOGIN */}
+          {role === "guest" && (
+            <LoginScreen
+              students={students}
+              loginTab={loginTab}
+              setLoginTab={(t) => {
+                setLoginTab(t);
+                setLoginError("");
+              }}
+              selectedLoginStudentId={selectedLoginStudentId}
+              setSelectedLoginStudentId={setSelectedLoginStudentId}
+              studentPasswordInput={studentPasswordInput}
+              setStudentPasswordInput={setStudentPasswordInput}
+              adminPasswordInput={adminPasswordInput}
+              setAdminPasswordInput={setAdminPasswordInput}
+              loginError={loginError}
+              onStudentLogin={handleStudentLogin}
+              onAdminLogin={handleAdminLogin}
+            />
+          )}
+
+          {/* HALAMAN DASHBOARD SANTRI */}
+          {role === "student" && loggedInStudent && (
+            <StudentDashboard student={loggedInStudent} />
+          )}
+
+          {/* HALAMAN DASHBOARD USTADZ / ADMIN */}
+          {role === "admin" && (
+            <AdminDashboard
+              students={students}
+              dataActions={dataActions}
+              showToast={showToast}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // KOMPONEN HALAMAN LOGIN
+    // ============================================================================
+    function LoginScreen({
+      students,
+      loginTab,
+      setLoginTab,
+      selectedLoginStudentId,
+      setSelectedLoginStudentId,
+      studentPasswordInput,
+      setStudentPasswordInput,
+      adminPasswordInput,
+      setAdminPasswordInput,
+      loginError,
+      onStudentLogin,
+      onAdminLogin,
+    }) {
+      return (
+        <div className="min-h-screen bg-gradient-to-b from-emerald-700 via-emerald-600 to-teal-50 flex flex-col justify-between">
+          <div className="pt-8 pb-12 px-4 text-center text-white">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/15 border border-white/30 shadow-xl mb-4">
+              <Icon name="book-open" className="w-9 h-9 text-amber-300" />
+            </div>
+            <div className="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold tracking-wider uppercase mb-2">
+              Buku Prestasi Digital
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight max-w-lg mx-auto">
+              Tahfidz Juz 30 dan Do'a Sehari-hari
+            </h1>
+            <p className="text-emerald-100 font-semibold text-base sm:text-lg mt-1">
+              TPQ ASY-SYUHADA'
+            </p>
+          </div>
+
+          <div className="flex-1 px-4 -mt-6 pb-10">
+            <div className="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden">
+              <div className="grid grid-cols-2 bg-emerald-50/80 p-1.5 gap-1.5 border-b border-emerald-100">
+                <button
+                  type="button"
+                  onClick={() => setLoginTab("student")}
+                  className={`flex items-center justify-center gap-2 py-3 px-3 rounded-2xl text-sm font-bold transition ${
+                    loginTab === "student"
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "text-emerald-800 hover:bg-emerald-100/70"
+                  }`}
+                >
+                  <Icon name="user-check" className="w-4 h-4" />
+                  <span>Santri / Wali</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLoginTab("admin")}
+                  className={`flex items-center justify-center gap-2 py-3 px-3 rounded-2xl text-sm font-bold transition ${
+                    loginTab === "admin"
+                      ? "bg-amber-500 text-white shadow-sm"
+                      : "text-emerald-800 hover:bg-emerald-100/70"
+                  }`}
+                >
+                  <Icon name="shield-check" className="w-4 h-4" />
+                  <span>Ustadz / Guru</span>
+                </button>
+              </div>
+
+              <div className="p-6 sm:p-8">
+                {loginError && (
+                  <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
+                    <Icon name="alert-circle" className="w-5 h-5 text-red-500 mt-0.5" />
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                {loginTab === "student" ? (
+                  <form onSubmit={onStudentLogin} className="space-y-5">
+                    <div className="text-center mb-2">
+                      <h2 className="text-lg font-bold text-slate-800">
+                        Assalamu'alaikum, Santri Hebat!
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Pilih namamu dan masukkan password untuk melihat progres hafalan
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Nama Lengkap Santri
+                      </label>
+                      <select
+                        value={selectedLoginStudentId}
+                        onChange={(e) => setSelectedLoginStudentId(e.target.value)}
+                        className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-slate-800 font-semibold text-sm transition"
+                      >
+                        {students.length === 0 && (
+                          <option value="">Belum ada data santri</option>
+                        )}
+                        {students.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.name} {st.kelas ? `(${st.kelas})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Password Santri
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        placeholder="Masukkan password..."
+                        value={studentPasswordInput}
+                        onChange={(e) => setStudentPasswordInput(e.target.value)}
+                        className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-slate-800 text-sm transition"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2"
+                    >
+                      <span>Lihat Hafalanku</span>
+                      <Icon name="chevron-right" className="w-4 h-4" />
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={onAdminLogin} className="space-y-5">
+                    <div className="text-center mb-2">
+                      <h2 className="text-lg font-bold text-slate-800">
+                        Portal Ustadz & Ustadzah
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Masuk untuk mencatat setoran hafalan & mengelola data santri
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Password Ustadz / Admin
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        placeholder="Masukkan password ustadz..."
+                        value={adminPasswordInput}
+                        onChange={(e) => setAdminPasswordInput(e.target.value)}
+                        className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-slate-800 text-sm transition"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-amber-200 transition flex items-center justify-center gap-2"
+                    >
+                      <span>Masuk Dashboard Ustadz</span>
+                      <Icon name="chevron-right" className="w-4 h-4" />
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            <p className="text-center text-xs text-slate-500 mt-6">
+              Semoga menjadi generasi Qur'ani yang berakhlakul karimah • TPQ Asy-Syuhada'
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // KOMPONEN DASHBOARD SANTRI
+    // ============================================================================
+    function StudentDashboard({ student }) {
+      const [activeTab, setActiveTab] = useState("juz30");
+      const [filterStatus, setFilterStatus] = useState("all");
+
+      const juz30Map = student.juz30 || {};
+      const duasMap = student.duas || {};
+      const historyList = student.history || [];
+
+      const stats = useMemo(() => {
+        let memorizedVerses = 0;
+        let completedSuras = 0;
+        let inProgressSuras = 0;
+
+        JUZ_30_SURAS.forEach((sura) => {
+          const { verses: count } = getSuraEntry(juz30Map, sura.id);
+          memorizedVerses += Math.min(count, sura.verses);
+          if (count >= sura.verses) completedSuras++;
+          else if (count > 0) inProgressSuras++;
+        });
+
+        const versePercent = Math.round((memorizedVerses / TOTAL_JUZ_30_VERSES) * 100);
+        const completedDuas = Object.keys(duasMap).filter((k) => getDuaEntry(duasMap, k).done).length;
+        const duaPercent = Math.round((completedDuas / DAILY_DUAS.length) * 100);
+
+        return {
+          memorizedVerses,
+          completedSuras,
+          inProgressSuras,
+          versePercent,
+          completedDuas,
+          duaPercent,
+        };
+      }, [juz30Map, duasMap]);
+
+      const getBadgeTitle = () => {
+        const totalScore = stats.completedSuras + stats.completedDuas;
+        if (totalScore >= 45) return { label: "Bintang Hafidz Cilik", color: "bg-amber-400 text-amber-950" };
+        if (totalScore >= 25) return { label: "Santri Mujtahid", color: "bg-emerald-300 text-emerald-950" };
+        if (totalScore >= 10) return { label: "Santri Rajin Setor", color: "bg-sky-200 text-sky-900" };
+        return { label: "Pejuang Al-Qur'an", color: "bg-white/25 text-white" };
+      };
+
+      const badge = getBadgeTitle();
+
+      const filteredSuras = JUZ_30_SURAS.filter((sura) => {
+        const { verses: count } = getSuraEntry(juz30Map, sura.id);
+        if (filterStatus === "done") return count >= sura.verses;
+        if (filterStatus === "progress") return count > 0 && count < sura.verses;
+        return true;
+      });
+
+      return (
+        <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 rounded-3xl p-5 sm:p-7 text-white shadow-lg relative overflow-hidden">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${badge.color}`}>
+                    <Icon name="trophy" className="w-3.5 h-3.5" />
+                    <span>{badge.label}</span>
+                  </span>
+                  {student.kelas && (
+                    <span className="px-3 py-1 rounded-full bg-black/20 text-emerald-100 text-xs font-semibold">
+                      {student.kelas}
+                    </span>
+                  )}
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold">{student.name}</h2>
+                <p className="text-emerald-100 text-sm mt-1">
+                  Terus semangat muroja'ah dan menambah hafalan setiap hari ya!
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
+                <div className="bg-white/15 border border-white/20 rounded-2xl p-3.5 sm:p-4 min-w-[135px]">
+                  <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bold mb-1">
+                    <Icon name="book-open" className="w-4 h-4" />
+                    <span>JUZ 30</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-extrabold">
+                    {stats.completedSuras}
+                    <span className="text-sm font-normal text-emerald-100">/37 Surat</span>
+                  </div>
+                  <div className="text-xs text-emerald-100 mt-0.5">
+                    {stats.memorizedVerses} dari {TOTAL_JUZ_30_VERSES} ayat ({stats.versePercent}%)
+                  </div>
+                </div>
+
+                <div className="bg-white/15 border border-white/20 rounded-2xl p-3.5 sm:p-4 min-w-[135px]">
+                  <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bold mb-1">
+                    <Icon name="heart" className="w-4 h-4" />
+                    <span>DOA & SHOLAWAT</span>
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-extrabold">
+                    {stats.completedDuas}
+                    <span className="text-sm font-normal text-emerald-100">/25 Hafal</span>
+                  </div>
+                  <div className="text-xs text-emerald-100 mt-0.5">
+                    Capaian {stats.duaPercent}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/80 gap-1">
+            <button
+              onClick={() => setActiveTab("juz30")}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                activeTab === "juz30"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Icon name="book-open" className="w-4 h-4" />
+              <span>Surat Juz 30 ({stats.completedSuras}/37)</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("doa")}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                activeTab === "doa"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Icon name="heart" className="w-4 h-4" />
+              <span>Doa & Sholawat ({stats.completedDuas}/25)</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("riwayat")}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                activeTab === "riwayat"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Icon name="clock" className="w-4 h-4" />
+              <span>Riwayat Setor</span>
+            </button>
+          </div>
+
+          {activeTab === "juz30" && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-slate-800 text-base">
+                  Daftar Hafalan Surat Juz 30
+                </h3>
+                <div className="flex gap-1.5">
+                  {[
+                    { key: "all", label: "Semua (37)" },
+                    { key: "done", label: `Hafal (${stats.completedSuras})` },
+                    { key: "progress", label: `Proses (${stats.inProgressSuras})` },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setFilterStatus(f.key)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                        filterStatus === f.key
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                          : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {filteredSuras.map((sura) => {
+                  const { verses: memorized, grade } = getSuraEntry(juz30Map, sura.id);
+                  const isComplete = memorized >= sura.verses;
+                  const isInProgress = memorized > 0 && memorized < sura.verses;
+                  const percent = Math.round((memorized / sura.verses) * 100);
+
+                  return (
+                    <div
+                      key={sura.id}
+                      className={`p-4 rounded-2xl border transition ${
+                        isComplete
+                          ? "bg-emerald-50/70 border-emerald-200"
+                          : isInProgress
+                          ? "bg-amber-50/60 border-amber-200"
+                          : "bg-white border-slate-200/80"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold ${
+                              isComplete
+                                ? "bg-emerald-600 text-white"
+                                : isInProgress
+                                ? "bg-amber-500 text-white"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {sura.id}
+                          </span>
+                          <div>
+                            <h4 className="font-bold text-slate-800 text-sm">{sura.name}</h4>
+                            <p className="text-xs text-slate-500">{sura.verses} Ayat</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="text-lg font-bold text-emerald-800 font-serif leading-none">
+                            {sura.arabic}
+                          </span>
+                          {memorized > 0 && grade && (
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${getGradeBadgeClass(
+                                grade
+                              )}`}
+                            >
+                              Nilai: {grade}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3">
+                        <div className="flex justify-between text-xs font-bold mb-1">
+                          <span
+                            className={
+                              isComplete
+                                ? "text-emerald-700"
+                                : isInProgress
+                                ? "text-amber-700"
+                                : "text-slate-400"
+                            }
+                          >
+                            {isComplete
+                              ? "Hafal 100%"
+                              : isInProgress
+                              ? `Proses: Ayat 1 - ${memorized}`
+                              : "Belum Setor"}
+                          </span>
+                          <span className="text-slate-600">
+                            {memorized}/{sura.verses}
+                          </span>
+                        </div>
+                        <div className="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              isComplete ? "bg-emerald-500" : "bg-amber-400"
+                            }`}
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "doa" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {DAILY_DUAS.map((doa, idx) => {
+                const { done: isDone, date: doneDate, grade } = getDuaEntry(duasMap, doa.id);
+                return (
+                  <div
+                    key={doa.id}
+                    className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
+                      isDone
+                        ? "bg-emerald-50/80 border-emerald-200"
+                        : "bg-white border-slate-200/80"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
+                          isDone
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {idx + 1}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 text-sm">{doa.title}</h4>
+                        <span className="text-[11px] text-slate-500">{doa.category}</span>
+                      </div>
+                    </div>
+
+                    {isDone ? (
+                      <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-1.5">
+                          {grade && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${getGradeBadgeClass(
+                                grade
+                              )}`}
+                            >
+                              Nilai: {grade}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">
+                            <Icon name="check-circle-2" className="w-3.5 h-3.5" />
+                            <span>Hafal</span>
+                          </span>
+                        </div>
+                        {doneDate && (
+                          <p className="text-[10px] text-emerald-700">
+                            {formatTanggal(doneDate)}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold shrink-0">
+                        Belum
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === "riwayat" && (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6">
+              <h3 className="font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+                <Icon name="calendar" className="w-5 h-5 text-emerald-600" />
+                <span>Catatan Riwayat Setoran Hafalan</span>
+              </h3>
+              {historyList.length === 0 ? (
+                <p className="text-sm text-slate-500 text-center py-8">
+                  Belum ada catatan riwayat setoran.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {[...historyList].reverse().map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          item.type === "quran"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        <Icon
+                          name={item.type === "quran" ? "book-open" : "heart"}
+                          className="w-4 h-4"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-slate-800">{item.description}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{formatTanggal(item.date)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    // ============================================================================
+    // KOMPONEN DASHBOARD USTADZ / ADMIN
+    // ============================================================================
+    function AdminDashboard({ students, dataActions, showToast }) {
+      const [adminTab, setAdminTab] = useState("setoran");
+      const [selectedStudentId, setSelectedStudentId] = useState("");
+      const [setoranSubTab, setSetoranSubTab] = useState("juz30");
+      const [suraSearch, setSuraSearch] = useState("");
+      const [doaSearch, setDoaSearch] = useState("");
+
+      // Modal Setoran Juz 30
+      const [activeSuraModal, setActiveSuraModal] = useState(null);
+      const [tempVerseValue, setTempVerseValue] = useState(0);
+      const [tempSuraGrade, setTempSuraGrade] = useState("A");
+      const [savingProgress, setSavingProgress] = useState(false);
+
+      // Modal Penilaian Doa
+      const [activeDoaModal, setActiveDoaModal] = useState(null);
+      const [tempDoaGrade, setTempDoaGrade] = useState("A");
+      const [savingDoa, setSavingDoa] = useState(false);
+
+      // Manajemen Santri
+      const [studentSearch, setStudentSearch] = useState("");
+      const [newName, setNewName] = useState("");
+      const [newKelas, setNewKelas] = useState("");
+      const [newPassword, setNewPassword] = useState("");
+      const [showBulkModal, setShowBulkModal] = useState(false);
+      const [bulkText, setBulkText] = useState("");
+      const [editingStudent, setEditingStudent] = useState(null);
+      const [confirmDeleteStudent, setConfirmDeleteStudent] = useState(null);
+      const backupInputRef = useRef(null);
+
+      useEffect(() => {
+        if (students.length > 0 && !students.find((s) => s.id === selectedStudentId)) {
+          setSelectedStudentId(students[0].id);
+        }
+      }, [students, selectedStudentId]);
+
+      const currentStudent = useMemo(
+        () => students.find((s) => s.id === selectedStudentId) || null,
+        [students, selectedStudentId]
+      );
+
+      const openSuraModal = (sura) => {
+        if (!currentStudent) return;
+        const { verses: currentVal, grade: currentGrade } = getSuraEntry(currentStudent.juz30, sura.id);
+        setTempVerseValue(currentVal);
+        setTempSuraGrade(currentGrade || "A");
+        setActiveSuraModal(sura);
+      };
+
+      const handleSaveSuraProgress = async () => {
+        if (!currentStudent || !activeSuraModal) return;
+        setSavingProgress(true);
+        try {
+          const updatedJuz30 = { ...(currentStudent.juz30 || {}) };
+          if (tempVerseValue <= 0) {
+            delete updatedJuz30[String(activeSuraModal.id)];
+          } else {
+            updatedJuz30[String(activeSuraModal.id)] = {
+              verses: tempVerseValue,
+              grade: tempSuraGrade,
+            };
+          }
+
+          const nowIso = new Date().toISOString();
+          const statusText =
+            tempVerseValue === 0
+              ? `Reset hafalan Surat ${activeSuraModal.name}`
+              : tempVerseValue >= activeSuraModal.verses
+              ? `Setor Surat ${activeSuraModal.name} sampai ayat ${tempVerseValue}/${activeSuraModal.verses} (Hafal 100%) • Nilai: ${tempSuraGrade}`
+              : `Setor Surat ${activeSuraModal.name} sampai ayat ${tempVerseValue}/${activeSuraModal.verses} • Nilai: ${tempSuraGrade}`;
+
+          const updatedHistory = [
+            ...(currentStudent.history || []),
+            {
+              id: `log-${Date.now()}`,
+              date: nowIso,
+              type: "quran",
+              description: statusText,
+            },
+          ];
+
+          await dataActions.updateStudent(currentStudent.id, {
+            juz30: updatedJuz30,
+            history: updatedHistory,
+          });
+
+          showToast(
+            tempVerseValue === 0
+              ? `Reset: ${currentStudent.name} - ${activeSuraModal.name}`
+              : `Tersimpan: ${currentStudent.name} - ${activeSuraModal.name} (Ayat ${tempVerseValue} • Nilai ${tempSuraGrade})`
+          );
+          setActiveSuraModal(null);
+        } catch (err) {
+          showToast("Gagal menyimpan setoran surat.", "error");
+        } finally {
+          setSavingProgress(false);
+        }
+      };
+
+      const openDoaModal = (doa) => {
+        if (!currentStudent) return;
+        const { grade } = getDuaEntry(currentStudent.duas, doa.id);
+        setTempDoaGrade(grade || "A");
+        setActiveDoaModal(doa);
+      };
+
+      const handleSaveDoaGrade = async () => {
+        if (!currentStudent || !activeDoaModal) return;
+        setSavingDoa(true);
+        try {
+          const updatedDuas = { ...(currentStudent.duas || {}) };
+          const nowIso = new Date().toISOString();
+
+          updatedDuas[activeDoaModal.id] = {
+            date: nowIso,
+            grade: tempDoaGrade,
+          };
+
+          const updatedHistory = [
+            ...(currentStudent.history || []),
+            {
+              id: `log-${Date.now()}`,
+              date: nowIso,
+              type: "doa",
+              description: `Setor Hafalan: ${activeDoaModal.title} • Nilai: ${tempDoaGrade}`,
+            },
+          ];
+
+          await dataActions.updateStudent(currentStudent.id, {
+            duas: updatedDuas,
+            history: updatedHistory,
+          });
+
+          showToast(`Alhamdulillah! "${activeDoaModal.title}" dinilai ${tempDoaGrade}`);
+          setActiveDoaModal(null);
+        } catch (err) {
+          showToast("Gagal menyimpan nilai doa.", "error");
+        } finally {
+          setSavingDoa(false);
+        }
+      };
+
+      const handleResetDoa = async () => {
+        if (!currentStudent || !activeDoaModal) return;
+        setSavingDoa(true);
+        try {
+          const updatedDuas = { ...(currentStudent.duas || {}) };
+          delete updatedDuas[activeDoaModal.id];
+
+          const updatedHistory = [
+            ...(currentStudent.history || []),
+            {
+              id: `log-${Date.now()}`,
+              date: new Date().toISOString(),
+              type: "doa",
+              description: `Membatalkan tanda hafal: ${activeDoaModal.title}`,
+            },
+          ];
+
+          await dataActions.updateStudent(currentStudent.id, {
+            duas: updatedDuas,
+            history: updatedHistory,
+          });
+
+          showToast(`Status "${activeDoaModal.title}" dibatalkan`);
+          setActiveDoaModal(null);
+        } catch (err) {
+          showToast("Gagal membatalkan status doa.", "error");
+        } finally {
+          setSavingDoa(false);
+        }
+      };
+
+      const handleAddSingleStudent = async (e) => {
+        e.preventDefault();
+        if (!newName.trim()) return;
+        try {
+          const newId = await dataActions.addStudent({
+            name: newName.trim(),
+            kelas: newKelas.trim() || "Santri TPQ",
+            password: newPassword.trim() || "123",
+            juz30: {},
+            duas: {},
+            history: [],
+          });
+          setNewName("");
+          setNewKelas("");
+          setNewPassword("");
+          setSelectedStudentId(newId);
+          showToast(`Santri "${newName.trim()}" berhasil ditambahkan!`);
+        } catch (err) {
+          showToast("Gagal menambahkan santri.", "error");
+        }
+      };
+
+      const handleBulkUpload = async () => {
+        const lines = bulkText
+          .split("\n")
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+
+        if (lines.length === 0) {
+          showToast("Masukkan minimal 1 nama santri.", "error");
+          return;
+        }
+
+        try {
+          const batch = [];
+          for (const line of lines) {
+            const parts = line.split(/[,;]/).map((p) => p.trim());
+            const name = parts[0];
+            if (!name) continue;
+            batch.push({
+              name,
+              kelas: parts[1] || "Santri TPQ",
+              password: parts[2] || "123",
+              juz30: {},
+              duas: {},
+              history: [],
+            });
+          }
+
+          await dataActions.addManyStudents(batch);
+          setBulkText("");
+          setShowBulkModal(false);
+          showToast(`Berhasil mengunggah ${batch.length} santri baru!`);
+        } catch (err) {
+          showToast("Terjadi kesalahan saat upload massal.", "error");
+        }
+      };
+
+      const handleFileUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          setBulkText(String(evt.target?.result || ""));
+        };
+        reader.readAsText(file);
+      };
+
+      const handleSaveEditStudent = async (e) => {
+        e.preventDefault();
+        if (!editingStudent || !editingStudent.name.trim()) return;
+        try {
+          await dataActions.updateStudent(editingStudent.id, {
+            name: editingStudent.name.trim(),
+            kelas: editingStudent.kelas.trim(),
+            password: editingStudent.password.trim() || "123",
+          });
+          setEditingStudent(null);
+          showToast("Data santri berhasil diperbarui.");
+        } catch (err) {
+          showToast("Gagal memperbarui data santri.", "error");
+        }
+      };
+
+      const handleDeleteStudent = async () => {
+        if (!confirmDeleteStudent) return;
+        try {
+          await dataActions.deleteStudent(confirmDeleteStudent.id);
+          showToast(`Data santri "${confirmDeleteStudent.name}" dihapus.`);
+          setConfirmDeleteStudent(null);
+        } catch (err) {
+          showToast("Gagal menghapus santri.", "error");
+        }
+      };
+
+      // Export Rekap Excel/CSV (Nama, Jilid, Password)
+      const handleExportCSV = () => {
+        const headers = ["Nama", "Jilid", "Password"];
+        const rows = students.map((st) =>
+          [
+            `"${(st.name || "").replace(/"/g, '""')}"`,
+            `"${(st.kelas || "-").replace(/"/g, '""')}"`,
+            `"${(st.password || "123").replace(/"/g, '""')}"`,
+          ].join(";")
+        );
+
+        const csvBody = "\uFEFF" + [headers.join(";"), ...rows].join("\r\n");
+        const blob = new Blob([csvBody], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Data_Santri_TPQ_AsySyuhada_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("File Excel/CSV (Nama, Jilid, Password) berhasil diunduh!");
+      };
+
+      // Backup & Restore Lengkap (JSON) untuk pindah perangkat / keamanan data
+      const handleBackupJSON = () => {
+        const jsonStr = JSON.stringify(students, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Backup_Hafalan_TPQ_AsySyuhada_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("File Backup Data Hafalan berhasil diunduh!");
+      };
+
+      const handleRestoreJSON = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          try {
+            const parsed = JSON.parse(String(evt.target?.result || "[]"));
+            if (!Array.isArray(parsed)) throw new Error("Format tidak valid");
+            await dataActions.replaceAllStudents(parsed);
+            showToast(`Berhasil memulihkan ${parsed.length} data santri!`);
+          } catch (err) {
+            showToast("File backup tidak valid.", "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      const filteredSuras = JUZ_30_SURAS.filter(
+        (s) =>
+          s.name.toLowerCase().includes(suraSearch.toLowerCase()) ||
+          String(s.id).includes(suraSearch)
+      );
+
+      const filteredDuas = DAILY_DUAS.filter(
+        (d) =>
+          d.title.toLowerCase().includes(doaSearch.toLowerCase()) ||
+          d.category.toLowerCase().includes(doaSearch.toLowerCase())
+      );
+
+      const filteredStudentsList = students.filter(
+        (s) =>
+          s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+          (s.kelas || "").toLowerCase().includes(studentSearch.toLowerCase())
+      );
+
+      return (
+        <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+          {/* Navigasi Utama Ustadz */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+            <div className="grid grid-cols-2 gap-1.5 flex-1">
+              <button
+                onClick={() => setAdminTab("setoran")}
+                className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition ${
+                  adminTab === "setoran"
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Icon name="book-marked" className="w-4 h-4" />
+                <span>Input Setoran Hafalan</span>
+              </button>
+              <button
+                onClick={() => setAdminTab("santri")}
+                className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition ${
+                  adminTab === "santri"
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Icon name="users" className="w-4 h-4" />
+                <span>Data Santri ({students.length})</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleExportCSV}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition"
+              >
+                <Icon name="download" className="w-4 h-4" />
+                <span>Rekap Excel/CSV</span>
+              </button>
+              <button
+                onClick={handleBackupJSON}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+                title="Simpan cadangan seluruh progres hafalan"
+              >
+                <Icon name="save" className="w-4 h-4" />
+                <span>Backup Data</span>
+              </button>
+              <button
+                onClick={() => backupInputRef.current?.click()}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition"
+                title="Muat ulang file backup JSON"
+              >
+                <Icon name="upload" className="w-4 h-4" />
+                <span>Restore</span>
+              </button>
+              <input
+                ref={backupInputRef}
+                type="file"
+                accept=".json"
+                onChange={handleRestoreJSON}
+                className="hidden"
+              />
+            </div>
+          </div>
+
+          {/* TAB A: INPUT SETORAN HAFALAN */}
+          {adminTab === "setoran" && (
+            <div className="space-y-5">
+              <div className="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1.5">
+                      Pilih Santri yang Sedang Setor Hari Ini:
+                    </label>
+                    <select
+                      value={selectedStudentId}
+                      onChange={(e) => setSelectedStudentId(e.target.value)}
+                      className="w-full px-4 py-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 focus:bg-white focus:border-emerald-500 outline-none text-slate-900 font-bold text-base transition"
+                    >
+                      {students.length === 0 && (
+                        <option value="">Belum ada santri — Tambahkan di tab Data Santri</option>
+                      )}
+                      {students.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name} {st.kelas ? `— ${st.kelas}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {currentStudent && (
+                    <div className="flex items-center gap-3 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/80 shrink-0">
+                      <div>
+                        <p className="text-[11px] text-slate-500 font-semibold">Surat Hafal</p>
+                        <p className="text-lg font-extrabold text-emerald-700">
+                          {
+                            JUZ_30_SURAS.filter(
+                              (s) => getSuraEntry(currentStudent.juz30, s.id).verses >= s.verses
+                            ).length
+                          }
+                          <span className="text-xs text-slate-400 font-normal">/37</span>
+                        </p>
+                      </div>
+                      <div className="w-px h-8 bg-slate-200" />
+                      <div>
+                        <p className="text-[11px] text-slate-500 font-semibold">Doa Hafal</p>
+                        <p className="text-lg font-extrabold text-amber-600">
+                          {
+                            Object.keys(currentStudent.duas || {}).filter(
+                              (k) => getDuaEntry(currentStudent.duas, k).done
+                            ).length
+                          }
+                          <span className="text-xs text-slate-400 font-normal">/25</span>
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {currentStudent ? (
+                <>
+                  <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/80 gap-1">
+                    <button
+                      onClick={() => setSetoranSubTab("juz30")}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                        setoranSubTab === "juz30"
+                          ? "bg-emerald-600 text-white"
+                          : "text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon name="book-open" className="w-4 h-4" />
+                      <span>1. Setoran Surat Juz 30</span>
+                    </button>
+                    <button
+                      onClick={() => setSetoranSubTab("doa")}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                        setoranSubTab === "doa"
+                          ? "bg-emerald-600 text-white"
+                          : "text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon name="heart" className="w-4 h-4" />
+                      <span>2. Doa & Sholawat (25)</span>
+                    </button>
+                    <button
+                      onClick={() => setSetoranSubTab("riwayat")}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+                        setoranSubTab === "riwayat"
+                          ? "bg-emerald-600 text-white"
+                          : "text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon name="clock" className="w-4 h-4" />
+                      <span>3. Riwayat Setor</span>
+                    </button>
+                  </div>
+
+                  {setoranSubTab === "juz30" && (
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p className="text-xs sm:text-sm text-slate-600">
+                          Klik surat mana saja yang disetor oleh <span className="font-bold text-slate-800">{currentStudent.name}</span> untuk memilih batas ayat hafalannya:
+                        </p>
+                        <div className="relative w-full sm:w-64">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                            <Icon name="search" className="w-4 h-4" />
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="Cari nama surat..."
+                            value={suraSearch}
+                            onChange={(e) => setSuraSearch(e.target.value)}
+                            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {filteredSuras.map((sura) => {
+                          const { verses: memorized, grade } = getSuraEntry(currentStudent.juz30, sura.id);
+                          const isComplete = memorized >= sura.verses;
+                          const isInProgress = memorized > 0 && memorized < sura.verses;
+                          const percent = Math.round((memorized / sura.verses) * 100);
+
+                          return (
+                            <button
+                              key={sura.id}
+                              type="button"
+                              onClick={() => openSuraModal(sura)}
+                              className={`text-left p-4 rounded-2xl border transition hover:shadow-md active:scale-[0.99] ${
+                                isComplete
+                                  ? "bg-emerald-50/80 border-emerald-300"
+                                  : isInProgress
+                                  ? "bg-amber-50/70 border-amber-300"
+                                  : "bg-white border-slate-200 hover:border-emerald-300"
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2.5">
+                                  <span
+                                    className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                                      isComplete
+                                        ? "bg-emerald-600 text-white"
+                                        : isInProgress
+                                        ? "bg-amber-500 text-white"
+                                        : "bg-slate-100 text-slate-600"
+                                    }`}
+                                  >
+                                    {sura.id}
+                                  </span>
+                                  <div>
+                                    <h4 className="font-bold text-slate-800 text-sm">{sura.name}</h4>
+                                    <p className="text-xs text-slate-500">{sura.verses} Ayat</p>
+                                  </div>
+                                </div>
+                                <div className="flex flex-col items-end gap-1">
+                                  <span className="text-lg font-bold text-emerald-900 font-serif leading-none">
+                                    {sura.arabic}
+                                  </span>
+                                  {memorized > 0 && grade && (
+                                    <span
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${getGradeBadgeClass(
+                                        grade
+                                      )}`}
+                                    >
+                                      Nilai: {grade}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="mt-3">
+                                <div className="flex items-center justify-between text-xs font-bold mb-1">
+                                  {isComplete ? (
+                                    <span className="inline-flex items-center gap-1 text-emerald-700">
+                                      <Icon name="check-circle-2" className="w-3.5 h-3.5" />
+                                      <span>Hafal 100%</span>
+                                    </span>
+                                  ) : isInProgress ? (
+                                    <span className="text-amber-700">
+                                      Proses: {memorized}/{sura.verses} Ayat
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-400">Belum Setor</span>
+                                  )}
+                                  <span className="text-emerald-700 underline text-[11px]">
+                                    Input Setor
+                                  </span>
+                                </div>
+                                <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      isComplete ? "bg-emerald-500" : "bg-amber-400"
+                                    }`}
+                                    style={{ width: `${percent}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {setoranSubTab === "doa" && (
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p className="text-xs sm:text-sm text-slate-600">
+                          Pilih bebas doa sehari-hari, sholawat, atau Asmaul Husna yang disetor hari ini:
+                        </p>
+                        <div className="relative w-full sm:w-64">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                            <Icon name="search" className="w-4 h-4" />
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="Cari doa / sholawat..."
+                            value={doaSearch}
+                            onChange={(e) => setDoaSearch(e.target.value)}
+                            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {filteredDuas.map((doa, idx) => {
+                          const { done: isDone, date: doneDate, grade } = getDuaEntry(
+                            currentStudent.duas,
+                            doa.id
+                          );
+
+                          return (
+                            <div
+                              key={doa.id}
+                              className={`p-4 rounded-2xl border flex items-center justify-between gap-3 transition ${
+                                isDone
+                                  ? "bg-emerald-50/80 border-emerald-300"
+                                  : "bg-white border-slate-200"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <span
+                                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                                    isDone
+                                      ? "bg-emerald-600 text-white"
+                                      : "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {idx + 1}
+                                </span>
+                                <div>
+                                  <h4 className="font-bold text-slate-800 text-sm">{doa.title}</h4>
+                                  <p className="text-[11px] text-slate-500">
+                                    {doa.category}
+                                    {isDone && doneDate ? ` • Disetor ${formatTanggal(doneDate)}` : ""}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {isDone && grade && (
+                                  <span
+                                    className={`px-2 py-1 rounded-lg text-xs font-extrabold border ${getGradeBadgeClass(
+                                      grade
+                                    )}`}
+                                  >
+                                    {grade}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => openDoaModal(doa)}
+                                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 ${
+                                    isDone
+                                      ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                                      : "bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800"
+                                  }`}
+                                >
+                                  {isDone ? (
+                                    <>
+                                      <Icon name="check" className="w-3.5 h-3.5" />
+                                      <span>Ubah / Nilai</span>
+                                    </>
+                                  ) : (
+                                    <span>Setor & Nilai</span>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {setoranSubTab === "riwayat" && (
+                    <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6">
+                      <h3 className="font-bold text-slate-800 text-base mb-4">
+                        Riwayat Setoran: {currentStudent.name}
+                      </h3>
+                      {(currentStudent.history || []).length === 0 ? (
+                        <p className="text-sm text-slate-500 text-center py-8">
+                          Belum ada riwayat setoran untuk santri ini.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {[...(currentStudent.history || [])].reverse().map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+                            >
+                              <div
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                  item.type === "quran"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : "bg-amber-100 text-amber-700"
+                                }`}
+                              >
+                                <Icon
+                                  name={item.type === "quran" ? "book-open" : "heart"}
+                                  className="w-4 h-4"
+                                />
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold text-slate-800">{item.description}</p>
+                                <p className="text-xs text-slate-500">{formatTanggal(item.date)}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="bg-white rounded-3xl p-8 text-center border border-slate-200">
+                  <p className="text-slate-600 font-medium">
+                    Silakan tambahkan data santri terlebih dahulu di tab <b>Data Santri</b>.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB B: MANAJEMEN DATA SANTRI & UPLOAD MASSAL */}
+          {adminTab === "santri" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 space-y-5">
+                <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                  <h3 className="font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+                    <Icon name="plus" className="w-5 h-5 text-emerald-600" />
+                    <span>Tambah Santri Baru</span>
+                  </h3>
+                  <form onSubmit={handleAddSingleStudent} className="space-y-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">
+                        Nama Lengkap Santri *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Contoh: Ahmad Zaki"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">
+                          Kelas / Jilid
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: Jilid 4"
+                          value={newKelas}
+                          onChange={(e) => setNewKelas(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">
+                          Password Akun
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Default: 123"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm"
+                    >
+                      Simpan Santri
+                    </button>
+                  </form>
+
+                  <div className="my-5 border-t border-slate-100" />
+
+                  <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                    <h4 className="font-bold text-amber-900 text-sm flex items-center gap-1.5">
+                      <Icon name="upload" className="w-4 h-4 text-amber-600" />
+                      <span>Upload Banyak Santri Sekaligus</span>
+                    </h4>
+                    <p className="text-xs text-amber-800/80 mt-1 mb-3">
+                      Punya puluhan santri? Tempel daftar nama atau unggah file CSV sekaligus.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowBulkModal(true)}
+                      className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition"
+                    >
+                      Buka Form Upload Massal
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 className="font-bold text-slate-800 text-base">
+                      Daftar Santri TPQ Asy-Syuhada' ({students.length})
+                    </h3>
+                    <div className="relative w-full sm:w-56">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <Icon name="search" className="w-4 h-4" />
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Cari nama santri..."
+                        value={studentSearch}
+                        onChange={(e) => setStudentSearch(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                    {filteredStudentsList.map((st) => {
+                      const suraCount = JUZ_30_SURAS.filter(
+                        (s) => getSuraEntry(st.juz30, s.id).verses >= s.verses
+                      ).length;
+                      const doaCount = Object.keys(st.duas || {}).filter(
+                        (k) => getDuaEntry(st.duas, k).done
+                      ).length;
+
+                      return (
+                        <div
+                          key={st.id}
+                          className="p-3.5 rounded-2xl border border-slate-200/90 hover:border-emerald-300 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-bold text-slate-800 text-sm">{st.name}</h4>
+                              {st.kelas && (
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                                  {st.kelas}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
+                              <span>
+                                Password: <b className="text-slate-700">{st.password}</b>
+                              </span>
+                              <span>•</span>
+                              <span className="text-emerald-700 font-semibold">
+                                Juz 30: {suraCount}/37 Surat
+                              </span>
+                              <span>•</span>
+                              <span className="text-amber-700 font-semibold">
+                                Doa: {doaCount}/25
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 self-end sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedStudentId(st.id);
+                                setAdminTab("setoran");
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+                            >
+                              Setor
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingStudent({ ...st })}
+                              className="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600"
+                              title="Edit Santri"
+                            >
+                              <Icon name="edit-3" className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteStudent(st)}
+                              className="p-2 rounded-xl bg-white border border-slate-200 hover:bg-red-50 text-red-600"
+                              title="Hapus Santri"
+                            >
+                              <Icon name="trash-2" className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL 1: PILIH BATAS AYAT & NILAI SETORAN SURAT JUZ 30 */}
+          {activeSuraModal && currentStudent && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+                <div className="bg-emerald-700 text-white p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-emerald-200 font-semibold">
+                      Setoran Hafalan • {currentStudent.name}
+                    </p>
+                    <h3 className="text-xl font-extrabold flex items-center gap-2 mt-0.5">
+                      <span>
+                        Surat {activeSuraModal.name} ({activeSuraModal.arabic})
+                      </span>
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setActiveSuraModal(null)}
+                    className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-emerald-800 uppercase">
+                        Batas Hafalan Dipilih:
+                      </p>
+                      <p className="text-lg font-extrabold text-emerald-950 mt-0.5">
+                        {tempVerseValue === 0
+                          ? "Belum Hafal (0 Ayat)"
+                          : tempVerseValue >= activeSuraModal.verses
+                          ? `Hafal Penuh (${activeSuraModal.verses}/${activeSuraModal.verses} Ayat)`
+                          : `Sampai Ayat ${tempVerseValue} dari ${activeSuraModal.verses} Ayat`}
+                      </p>
+                    </div>
+                    <span className="text-2xl font-extrabold text-emerald-700">
+                      {Math.round((tempVerseValue / activeSuraModal.verses) * 100)}%
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTempVerseValue(activeSuraModal.verses)}
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                    >
+                      <Icon name="star" className="w-4 h-4 text-emerald-700" />
+                      <span>Hafal Semua ({activeSuraModal.verses} Ayat)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTempVerseValue(Math.ceil(activeSuraModal.verses / 2))}
+                      className="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition"
+                    >
+                      Setengah ({Math.ceil(activeSuraModal.verses / 2)} Ayat)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTempVerseValue(0)}
+                      className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1"
+                    >
+                      <Icon name="rotate-ccw" className="w-3.5 h-3.5" />
+                      <span>Reset</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-bold text-slate-500 mb-2">
+                      Klik nomor ayat terakhir yang dihafal santri hari ini:
+                    </p>
+                    <div className="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-44 overflow-y-auto p-1">
+                      {Array.from({ length: activeSuraModal.verses }, (_, i) => i + 1).map(
+                        (verseNum) => {
+                          const isSelected = verseNum <= tempVerseValue;
+                          const isExactBoundary = verseNum === tempVerseValue;
+                          return (
+                            <button
+                              key={verseNum}
+                              type="button"
+                              onClick={() => setTempVerseValue(verseNum)}
+                              className={`h-10 rounded-xl font-bold text-sm transition flex items-center justify-center ${
+                                isExactBoundary
+                                  ? "bg-amber-500 text-white ring-2 ring-amber-300 scale-105 shadow-sm"
+                                  : isSelected
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-slate-100 hover:bg-emerald-100 text-slate-700"
+                              }`}
+                            >
+                              {verseNum}
+                            </button>
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+
+                  {tempVerseValue > 0 && (
+                    <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                      <label className="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">
+                        Form Penilaian Setoran Hafalan:
+                      </label>
+                      <div className="grid grid-cols-4 gap-2">
+                        {GRADE_OPTIONS.map((g) => (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() => setTempSuraGrade(g)}
+                            className={`py-2.5 rounded-xl font-extrabold text-sm border-2 transition ${
+                              tempSuraGrade === g
+                                ? "bg-emerald-600 border-emerald-700 text-white shadow-sm scale-[1.02]"
+                                : "bg-white border-slate-200 text-slate-700 hover:border-emerald-400"
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveSuraModal(null)}
+                      className="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingProgress}
+                      onClick={handleSaveSuraProgress}
+                      className="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition"
+                    >
+                      {savingProgress ? "Menyimpan..." : "Simpan Setoran"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL 1B: FORM PENILAIAN SETORAN DOA SEHARI-HARI */}
+          {activeDoaModal && currentStudent && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+                <div className="bg-emerald-700 text-white p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-emerald-200 font-semibold">
+                      Penilaian Setoran • {currentStudent.name}
+                    </p>
+                    <h3 className="text-lg font-extrabold mt-0.5">
+                      {activeDoaModal.title}
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setActiveDoaModal(null)}
+                    className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-6 space-y-5">
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">
+                      Pilih Nilai Hafalan Doa / Sholawat:
+                    </label>
+                    <div className="grid grid-cols-4 gap-2.5">
+                      {GRADE_OPTIONS.map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          onClick={() => setTempDoaGrade(g)}
+                          className={`py-3 rounded-2xl font-extrabold text-base border-2 transition ${
+                            tempDoaGrade === g
+                              ? "bg-emerald-600 border-emerald-700 text-white shadow-md scale-[1.03]"
+                              : "bg-slate-50 border-slate-200 text-slate-700 hover:border-emerald-400"
+                          }`}
+                        >
+                          {g}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      disabled={savingDoa}
+                      onClick={handleSaveDoaGrade}
+                      className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition"
+                    >
+                      {savingDoa ? "Menyimpan..." : `Simpan Hafal (Nilai: ${tempDoaGrade})`}
+                    </button>
+
+                    {getDuaEntry(currentStudent.duas, activeDoaModal.id).done && (
+                      <button
+                        type="button"
+                        disabled={savingDoa}
+                        onClick={handleResetDoa}
+                        className="w-full py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition"
+                      >
+                        Batalkan Status Hafal
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL 2: UPLOAD MASSAL SANTRI */}
+          {showBulkModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+                <div className="bg-amber-500 text-white p-5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Icon name="file-text" className="w-5 h-5" />
+                    <h3 className="text-lg font-extrabold">Upload Banyak Santri Sekaligus</h3>
+                  </div>
+                  <button
+                    onClick={() => setShowBulkModal(false)}
+                    className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-6 space-y-4">
+                  <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                    <p className="font-bold text-slate-800">Format penulisan (1 santri per baris):</p>
+                    <p className="font-mono text-emerald-700">Nama Lengkap, Kelas/Jilid, Password</p>
+                    <p className="text-slate-500">
+                      Contoh:<br />
+                      Fatimah Az-Zahra, Jilid 4, 123<br />
+                      Abdullah Umar, Jilid 3, 456
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Atau Pilih File CSV / TXT:
+                    </label>
+                    <input
+                      type="file"
+                      accept=".csv,.txt"
+                      onChange={handleFileUpload}
+                      className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                    />
+                  </div>
+
+                  <textarea
+                    rows={6}
+                    placeholder="Tempel (paste) daftar nama santri di sini..."
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    className="w-full p-3.5 rounded-2xl border border-slate-200 text-sm outline-none focus:border-amber-500"
+                  />
+
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowBulkModal(false)}
+                      className="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-sm"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleBulkUpload}
+                      className="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md"
+                    >
+                      Unggah Semua Santri
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL 3: EDIT DATA SANTRI */}
+          {editingStudent && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+                <h3 className="text-lg font-extrabold text-slate-800">Edit Data Santri</h3>
+                <form onSubmit={handleSaveEditStudent} className="space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Nama Lengkap
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingStudent.name}
+                      onChange={(e) =>
+                        setEditingStudent({ ...editingStudent, name: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Kelas / Jilid
+                    </label>
+                    <input
+                      type="text"
+                      value={editingStudent.kelas || ""}
+                      onChange={(e) =>
+                        setEditingStudent({ ...editingStudent, kelas: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Password Santri
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingStudent.password}
+                      onChange={(e) =>
+                        setEditingStudent({ ...editingStudent, password: e.target.value })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingStudent(null)}
+                      className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm"
+                    >
+                      Simpan Perubahan
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL 4: KONFIRMASI HAPUS SANTRI */}
+          {confirmDeleteStudent && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                  <Icon name="trash-2" className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-slate-800">Hapus Data Santri?</h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Anda yakin ingin menghapus data dan seluruh riwayat hafalan{" "}
+                    <b>{confirmDeleteStudent.name}</b>?
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteStudent(null)}
+                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeleteStudent}
+                    className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"
+                  >
+                    Ya, Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
